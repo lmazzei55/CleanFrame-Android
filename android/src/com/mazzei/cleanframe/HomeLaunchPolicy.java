@@ -12,6 +12,17 @@ final class HomeLaunchPolicy {
         return failures + (pending >= 0 ? 1 : 0);
     }
 
+    static final long REARM_MS = 60000;
+
+    /**
+     * A (re)bind of the service, such as the owner turning it off and on, re-arms a stopped redirect and
+     * drops a stock-Home choice. Not while a launch from the last minute is unconfirmed: that bind may be
+     * the service restarting after CleanFrame crashed, and the failure count must survive it.
+     */
+    static boolean rearmOnConnect(long now, long pending) {
+        return pending < 0 || pending > now || now - pending >= REARM_MS;
+    }
+
     static boolean launchOnBind(boolean optedIn, long uptime) {
         return optedIn && uptime < 60000;
     }
