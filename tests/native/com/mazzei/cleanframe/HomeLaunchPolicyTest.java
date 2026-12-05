@@ -47,6 +47,10 @@ public final class HomeLaunchPolicyTest {
         check(HomeLaunchPolicy.launchOnBind(true, 20000), "explicit startup opt-in works");
         check(!HomeLaunchPolicy.launchOnBind(true, 60000), "boot option does not affect late service binds");
         check(!HomeLaunchPolicy.launchOnBind(false, 0), "first boot also requires opt-in");
+        check(HomeLaunchPolicy.rearmOnConnect(70000, -1), "re-enabling re-arms a stopped redirect");
+        check(HomeLaunchPolicy.rearmOnConnect(70000, 5000), "stale unconfirmed launch does not block re-arming");
+        check(!HomeLaunchPolicy.rearmOnConnect(70000, 65000), "bind just after a launch keeps the crash-loop count");
+        check(HomeLaunchPolicy.rearmOnConnect(5000, 65000), "pre-reboot launch timestamp does not block re-arming");
         System.out.println(checks + " native Home policy checks passed.");
     }
 }
