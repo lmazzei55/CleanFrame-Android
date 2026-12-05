@@ -27,6 +27,10 @@ public final class HomeService extends AccessibilityService {
 
     @Override protected void onServiceConnected() {
         connected = true;
+        if (HomeLaunchPolicy.rearmOnConnect(SystemClock.elapsedRealtime(), prefs(this).getLong("pending", -1))) {
+            launchSucceeded(this);
+            clearStock(this);
+        }
         // Foreground is unknown at bind. Boot takeover therefore requires explicit owner opt-in.
         if (HomeLaunchPolicy.launchOnBind(bootLaunchEnabled(this), SystemClock.elapsedRealtime())) openCleanFrame();
     }
